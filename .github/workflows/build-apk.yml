@@ -40,10 +40,10 @@ jobs:
             echo "PROJ=." >> "$GITHUB_ENV"
           fi
 
-      - name: Masukkan file adzan (jika ada di repository)
+      - name: Masukkan file adzan dan daftar channel (jika ada di repository)
         run: |
           shopt -s nullglob nocaseglob
-          for f in adzan*.mp3 adzan*.m4a adzan*.ogg; do
+          for f in adzan*.mp3 adzan*.m4a adzan*.ogg *.m3u *.m3u8; do
             echo "Menambahkan $f ke aplikasi"
             cp "$f" "$PROJ/app/src/main/assets/$(basename "$f" | tr 'A-Z' 'a-z')"
           done
@@ -66,3 +66,4 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: Alkayyis TV 1.0.${{ github.run_number }}
           files: AlkayyisTV.apk
+          
