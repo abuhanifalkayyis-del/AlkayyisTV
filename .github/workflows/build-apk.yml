@@ -48,6 +48,23 @@ jobs:
             cp "$f" "$PROJ/app/src/main/assets/$(basename "$f" | tr 'A-Z' 'a-z')"
           done
 
+      - name: Siapkan kunci tanda tangan dari GitHub Secrets
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS_SECRET: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS_SECRET" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 dan ANDROID_KEYSTORE_PASSWORD belum diisi. Buka Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/alkayyistv.jks"
+          if ! keytool -list -keystore "$RUNNER_TEMP/alkayyistv.jks" -storepass "$KS_PASS_SECRET" -alias alkayyistv >/dev/null 2>&1; then
+            echo "::error::Kunci atau kata sandi di GitHub Secrets tidak cocok. Salin ulang kedua secret dari file RAHASIA."
+            exit 1
+          fi
+          echo "KS_FILE=$RUNNER_TEMP/alkayyistv.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KS_PASS_SECRET" >> "$GITHUB_ENV"
+
       - name: Build APK
         run: cd "$PROJ" && gradle assembleRelease --no-daemon --stacktrace
 
@@ -66,4 +83,3 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: Alkayyis TV 1.0.${{ github.run_number }}
           files: AlkayyisTV.apk
-          
